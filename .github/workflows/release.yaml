@@ -40,11 +40,14 @@ jobs:
         run: echo "${GPG_PRIVATE_KEY}" | gpg --batch --import
         env:
           GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
-      - name: Sign the checksums
+      - name: Sign the checksums and the packages
         run: |
-          gpg --batch --yes --pinentry-mode loopback \
-            --passphrase "${GPG_PASSPHRASE}" \
-            --detach-sign --armor -o dist/SHA256SUMS.asc dist/SHA256SUMS
+          for file in dist/SHA256SUMS dist/bibverse_*.deb; do
+            gpg --batch --yes --pinentry-mode loopback \
+              --passphrase "${GPG_PASSPHRASE}" \
+              --detach-sign --armor -o "${file}.asc" "${file}"
+            gpg --verify "${file}.asc" "${file}"
+          done
         env:
           GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
       - name: Run softprops/action-gh-release
@@ -53,3 +56,20 @@ jobs:
           files: dist/*
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  dispatch:
+    name: Ask h3nc4/apt to rebuild the index
+    runs-on: ubuntu-latest
+    needs: release
+    steps:
+      - name: Run actions/create-github-app-token
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: "4811373"
+          private-key: ${{ secrets.AUTOMERGE_APP_PRIVATE_KEY }}
+          repositories: apt
+      - name: Ask h3nc4/apt to rebuild the index
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: gh api repos/h3nc4/apt/dispatches -f event_type=package-released -f "client_payload[repository]=${GITHUB_REPOSITORY}"
