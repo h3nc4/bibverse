@@ -10,7 +10,7 @@ jobs:
     name: Build and release
     runs-on: ubuntu-latest
     container:
-      image: docker.io/library/golang:1.27.5@sha256:69a66737734b5ce5a8fd0d5f4a6f2cfa052d4c5771d9617947b0603680551deb
+      image: docker.io/library/golang:1.27.5@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a
     permissions:
       contents: write # creates the release
     steps:
@@ -51,7 +51,7 @@ jobs:
         env:
           GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
       - name: Run softprops/action-gh-release
-        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3
         with:
           files: dist/*
         env:
@@ -64,7 +64,7 @@ jobs:
     steps:
       - name: Run actions/create-github-app-token
         id: app
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: "4811373"
           private-key: ${{ secrets.AUTOMERGE_APP_PRIVATE_KEY }}
